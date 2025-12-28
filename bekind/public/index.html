@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BeKind | Cyberbullying Awareness</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+--dark:#2e294e;--pink:#efbcd5;--lav:#be97c6;
+--purple:#8661c1;--glass:rgba(255,255,255,.65);
+}
+body{
+margin:0;font-family:'Plus Jakarta Sans',sans-serif;
+background:linear-gradient(180deg,#faf5ff,#f3e6f5);
+color:var(--dark);
+}
+header{
+position:sticky;top:0;
+background:rgba(239,188,213,.9);
+padding:16px 6%;
+display:flex;justify-content:space-between;
+}
+.hero{
+padding:90px 6%;
+display:grid;
+grid-template-columns:1.2fr 1fr;
+gap:40px;align-items:center;
+}
+.hero h1{font-size:4rem}
+.hero img{max-width:360px;width:100%}
+.btn{
+background:var(--pink);
+border:none;padding:15px 36px;
+border-radius:40px;font-weight:700;
+cursor:pointer;
+}
+.video-box{
+max-width:900px;margin:50px auto;
+border-radius:30px;overflow:hidden;
+position:relative;
+}
+.video-box iframe{width:100%;height:480px}
+.sound-toggle{
+position:absolute;bottom:20px;right:20px;
+background:rgba(0,0,0,.6);color:white;
+border:none;padding:12px 20px;border-radius:50px;
+}
+.chatbox{
+position:fixed;bottom:30px;right:30px;
+width:320px;background:white;
+border-radius:20px;display:none;
+}
+.chat-header{background:var(--purple);color:white;padding:15px}
+.chat-body{height:220px;overflow-y:auto;padding:15px}
+.chat-input{display:flex}
+.chat-input input{flex:1;padding:10px;border:none}
+.chat-input button{background:var(--purple);border:none;color:white;padding:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div style="font-size:32px;font-weight:900">BeKind</div>
+</header>
+
+<section class="hero">
+<div>
+<h1>Words Hurt.<br>Kindness Heals.</h1>
+<p>Cyberbullying leaves invisible wounds. You are not alone.</p>
+<button class="btn" onclick="openChat()">Talk to AI Support</button>
+</div>
+<img src="https://cdn-icons-png.flaticon.com/512/706/706830.png">
+</section>
+
+<div class="video-box">
+<iframe id="yt"
+src="https://www.youtube.com/embed/L672JKpgQac?autoplay=1&mute=1&controls=1"
+allow="autoplay; encrypted-media"></iframe>
+<button class="sound-toggle" onclick="toggleSound()">
+<i class="fa-solid fa-volume-xmark"></i> Enable Sound
+</button>
+</div>
+
+<div class="chatbox" id="chat">
+<div class="chat-header">BeKind AI</div>
+<div class="chat-body" id="chatBody">
+<p><strong>AI:</strong> Hi. I’m here to support you 💜</p>
+</div>
+<div class="chat-input">
+<input id="chatInput" placeholder="Type here...">
+<button onclick="sendMsg()">Send</button>
+</div>
+</div>
+
+<script>
+function openChat(){
+document.getElementById("chat").style.display="block";
+}
+
+let soundOn=false;
+function toggleSound(){
+if(!soundOn){
+document.getElementById("yt").src=
+"https://www.youtube.com/embed/L672JKpgQac?autoplay=1&mute=0&controls=1";
+soundOn=true;
+}
+}
+
+async function sendMsg(){
+const input=document.getElementById("chatInput");
+const body=document.getElementById("chatBody");
+if(!input.value) return;
+
+body.innerHTML+=`<p><strong>You:</strong> ${input.value}</p>`;
+
+const res=await fetch("/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:input.value})
+});
+
+const data=await res.json();
+body.innerHTML+=`<p><strong>AI:</strong> ${data.reply}</p>`;
+body.scrollTop=body.scrollHeight;
+input.value="";
+}
+</script>
+
+</body>
+</html>
